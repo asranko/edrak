@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>منصة إدراك | Edraak Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              canvas: 'var(--bg-canvas)',
+              surface: 'var(--bg-surface)',
+              ink: 'var(--text-ink)',
+            },
+            animation: {
+              'spin-slow': 'spin 12s linear infinite',
+              'spin-reverse': 'spin 15s linear infinite reverse',
+              'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+              'scanline': 'scanline 8s linear infinite',
+            },
+            keyframes: {
+              scanline: {
+                '0%': { transform: 'translateY(-100%)' },
+                '100%': { transform: 'translateY(100%)' },
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@200;300;400;500;700;800;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- PDF.js for PDF Processing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+      // Configure PDF.js Worker
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    </script>
+
+    <!-- Mammoth.js for DOCX Processing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+
+    <!-- html2pdf.js for PDF Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+      :root {
+        /* LIGHT MODE (BIO-LAB) - DEFAULT */
+        --bg-canvas: #f8fafc; /* Slate 50 */
+        --bg-surface: rgba(255, 255, 255, 0.7);
+        --text-ink: #0f172a; /* Slate 900 */
+        --scroll-track: #e2e8f0;
+        --scroll-thumb: #94a3b8;
+        --glass-border: rgba(16, 185, 129, 0.2);
+        --glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(241, 245, 249, 0.95) 100%);
+      }
+
+      .dark {
+        /* DARK MODE (BIO-VOID) */
+        --bg-canvas: #020604;
+        --bg-surface: rgba(2, 6, 4, 0.7);
+        --text-ink: #e2e8f0;
+        --scroll-track: #022c22;
+        --scroll-thumb: #065f46;
+        --glass-border: rgba(16, 185, 129, 0.15);
+        --glass-bg: linear-gradient(160deg, rgba(6, 78, 59, 0.4) 0%, rgba(2, 6, 4, 0.8) 100%);
+      }
+
+      body {
+        font-family: 'Tajawal', sans-serif;
+        background-color: var(--bg-canvas);
+        color: var(--text-ink);
+        transition: background-color 0.5s ease, color 0.5s ease;
+        min-height: 100vh;
+      }
+      
+      /* Noise Overlay */
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.04'/%3E%3C/svg%3E");
+        pointer-events: none;
+        z-index: -1;
+      }
+      
+      /* Custom Scrollbar */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--scroll-track);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--scroll-thumb);
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #10b981;
+      }
+      
+      /* Responsive Glass Panel */
+      .glass-panel {
+        background: var(--glass-bg);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      }
+
+      /* Stealth Print Engine */
+      @media print {
+        @page {
+          size: A4;
+          margin: 10mm;
+        }
+        
+        body {
+          background: white !important;
+          color: black !important;
+          font-family: 'Amiri', serif !important;
+        }
+        
+        header, .sidebar, button, .command-bar, .no-print, .terminal-view, .grid-background, .fixed {
+          display: none !important;
+        }
+        
+        .glass-panel, .bg-dots-pattern, .manifesto-container {
+          background: none !important;
+          border: none !important;
+          box-shadow: none !important;
+          color: black !important;
+          width: 100% !important;
+          max-width: 100% !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          overflow: visible !important;
+        }
+
+        h1, h2, h3, h4, h5 {
+          color: #000 !important;
+          page-break-after: avoid;
+        }
+        
+        p, li {
+          font-size: 11pt !important;
+          line-height: 1.5 !important;
+          color: #111 !important;
+        }
+        
+        /* Force breakdown of pages */
+        section {
+            page-break-inside: avoid;
+        }
+
+        .print\:fixed {
+          position: relative !important;
+          inset: auto !important;
+          height: auto !important;
+          width: 100% !important;
+          display: block !important;
+          z-index: auto !important;
+        }
+
+        .print\:hidden {
+          display: none !important;
+        }
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "recharts": "https://esm.sh/recharts@^3.6.0",
+    "lucide-react": "https://esm.sh/lucide-react@^0.562.0",
+    "@google/genai": "https://esm.sh/@google/genai@^1.37.0",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "react": "https://esm.sh/react@^19.2.3",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/"
+  }
+}
+</script>
+</head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
